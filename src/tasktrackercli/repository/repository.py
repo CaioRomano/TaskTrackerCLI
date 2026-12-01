@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 
 class Repository(ABC):
     @abstractmethod
-    def _create_json_file(self) -> None:
+    def create_json_file(self) -> None:
         raise NotImplementedError
 
     @abstractmethod
@@ -11,7 +11,7 @@ class Repository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def _get_by_id(self, id: int):
+    def _get_task_index_by_id(self, id_task: int):
         raise NotImplementedError
 
     @abstractmethod

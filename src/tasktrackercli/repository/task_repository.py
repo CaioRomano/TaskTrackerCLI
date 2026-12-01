@@ -6,26 +6,22 @@ from datetime import datetime
 from operator import itemgetter
 
 
-def create_formatted_tasks(tasks) -> str | None:
+def create_formatted_tasks(tasks: list[dict]) -> str | None:
     try:
-        formatted_list_task = json.dumps(tasks, indent=4, ensure_ascii=False)
+        if len(tasks) != 0:
+            formatted_list_task = json.dumps(tasks, indent=4, ensure_ascii=False)
+            return formatted_list_task
     except Exception as err:
         print(f'{err} - Error in creating formatted tasks!')
         return None
     else:
-        return formatted_list_task
+        return None
 
 
 class TaskRepository(Repository):
     JSON_FILE_PATH: Path = JSON_FILE_PATH
 
-    def __init__(self) -> None:
-        """
-        Constructor method for TaskRepository that automatically creates the JSON file for storing tasks.
-        """
-        self._create_json_file()
-
-    def _create_json_file(self) -> None:
+    def create_json_file(self) -> None:
         """
         Responsible for creating the JSON file that stores the tasks.
         """
@@ -34,7 +30,7 @@ class TaskRepository(Repository):
         else:
             print('Creating file...')
             try:
-                with open(self.JSON_FILE_PATH, 'w') as f:
+                with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as f:
                     f.write(json.dumps([]))
             except IOError as err:
                 print(f'{err} - Error in creating json file!')
@@ -57,13 +53,13 @@ class TaskRepository(Repository):
                     list_tasks.append(data)
         except KeyError as err:
             print(f'{err} - Error: "status" key not found. The JSON file may be empty!')
-            return []
+            return [{}]
         else:
             return list_tasks
 
-    def _get_by_id(self, id_task: int) -> int | None:
+    def _get_task_index_by_id(self, id_task: int) -> int | None:
         """
-        Get a task by ID
+        Get a task by ID and returns the index of the task
 
         :param id_task: ID task
         :return: int or None
@@ -96,7 +92,7 @@ class TaskRepository(Repository):
 
         except FileNotFoundError as err:
             print(f'{err} - File does not exist')
-            self._create_json_file()
+            self.create_json_file()
             return []
         else:
             return json_data
@@ -107,7 +103,7 @@ class TaskRepository(Repository):
 
         :param description: Description of the task
         """
-        id_task = self.get_next_id_task()
+        id_task = self._get_next_id_task()
 
         json_data = self.get_all()
 
@@ -137,31 +133,33 @@ class TaskRepository(Repository):
             - **description** (*str*): New description text for the task.
             - **status** (*str*): New status value for the task.
         """
-        if self.verify_id_task_exists(id_task=id_task):
+        if self._verify_id_task_exists(id_task=id_task):
             json_data = self.get_all()
-            idx = self._get_by_id(id_task)
+            idx = self._get_task_index_by_id(id_task)
 
             if idx is None:
                 raise KeyError(f'ID Task {id_task} not found!')
 
             try:
                 with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
-                    timestamp = str(datetime.now())
+
                     if 'description' in kwargs:
                         json_data[idx]['description'] = kwargs['description']
                     elif 'status' in kwargs:
                         if kwargs['status'] in TaskStatus:
                             json_data[idx]['status'] = kwargs['status']
+                            timestamp = str(datetime.now())
+                            json_data[idx]['modifiedAt'] = timestamp
+                        else:
                             print(f'Status {kwargs['status']} not recognized! Update aborted!')
-                            return None
-                    json_data[idx]['modifiedAt'] = timestamp
+                    json.dump(json_data, json_file, indent=4, ensure_ascii=False)
             except KeyError as err:
                 print(f'{err} - Error: "id" key not found. The JSON file may be empty.')
+            except ValueError:
+                with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
+                    json.dump([], json_file, indent=4, ensure_ascii=False)
             else:
-                json.dump(json_data, json_file, indent=4, ensure_ascii=False)
                 print(f'ID Task {id_task} updated!')
-
-        return None
 
     def delete(self, id_task) -> None:
         """
@@ -169,20 +167,22 @@ class TaskRepository(Repository):
 
         :param id_task: ID task
         """
-        if self.verify_id_task_exists(id_task=id_task):
+        if self._verify_id_task_exists(id_task=id_task):
             json_data = self.get_all()
+            idx = self._get_task_index_by_id(id_task)
 
             with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
-                idx = self._get_by_id(id_task)
                 if idx is None:
-                    raise KeyError(f'ID Task {id_task} not found!')
+                    return None
 
                 json_data.pop(idx)
                 json.dump(json_data, json_file, indent=4, ensure_ascii=False)
 
                 print(f'ID Task {id_task} deleted!')
 
-    def get_next_id_task(self) -> int:
+        return None
+
+    def _get_next_id_task(self) -> int:
         """
         Responsible for retrieving the next id task
 
@@ -199,7 +199,7 @@ class TaskRepository(Repository):
         finally:
             return set_id_task
 
-    def verify_id_task_exists(self, id_task: int) -> bool:
+    def _verify_id_task_exists(self, id_task: int) -> bool:
         """
         Responsible for verifying the id task exists
 
@@ -208,10 +208,11 @@ class TaskRepository(Repository):
         """
         json_data = self.get_all()
         try:
-            if json_data:
+            if len(json_data) != 0:
                 for data in json_data:
                     if data['id'] == id_task:
                         return True
+
         except KeyError as err:
             print(f'{err} - Error: "id" key not found. The JSON file may be empty.')
             return False
