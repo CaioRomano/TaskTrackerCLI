@@ -1,29 +1,28 @@
-import os
 import json
 import io
 import argparse
 from operator import itemgetter
+from tasktrackercli.constants import JSON_FILE_PATH
+from pathlib import Path
+from datetime import datetime
 
 
-def json_file_exists(json_file_path: str):
-    if os.path.exists(json_file_path):
-        return True
+def create_json_file(json_file_path: Path) -> None:
+    """
+    Responsible for creating the JSON file that stores the tasks.
 
-    return False
-
-
-def create_json_file():
-    json_filename = 'tasks.json'
-    path_to_project_dir = os.path.dirname(os.path.abspath(__file__))
-    json_file_path = os.path.join(path_to_project_dir, json_filename)
-
-    if json_file_exists(json_file_path=json_file_path):
+    :param json_file_path: Path to the JSON file
+    :return: None
+    """
+    if json_file_path.exists():
         print('File already exists')
     else:
         print('Creating file')
-        json_file_path = os.path.join(path_to_project_dir, json_filename)
-        with io.open(json_file_path, 'w') as f:
-            f.write(json.dumps([]))
+        try:
+            with io.open(json_file_path, 'w') as f:
+                f.write(json.dumps([]))
+        except IOError:
+            print('Error in creating json file')
 
 
 def verify_id_task_exists(id_task: int):
@@ -54,9 +53,6 @@ def get_next_id_task():
 
 
 def add_task(description_task: str):
-    from datetime import datetime
-
-    # verify_id_task_exists(1)
     task_id = get_next_id_task()
 
     with io.open('tasks.json', 'r', encoding='utf-8') as json_file:
@@ -82,8 +78,6 @@ def add_task(description_task: str):
 
 def update_task(id_task: int, description_task: str):
     if verify_id_task_exists(id_task=id_task):
-        from datetime import datetime
-
         with io.open('tasks.json', 'r', encoding='utf-8') as json_file:
             json_data = json.load(json_file)
             for data in json_data:
@@ -119,8 +113,6 @@ def delete_task(id_task: int):
 
 def mark_done_task(id_task: int):
     if verify_id_task_exists(id_task=id_task):
-        from datetime import datetime
-
         with io.open('tasks.json', 'r', encoding='utf-8') as json_file:
             json_data = json.load(json_file)
             for data in json_data:
@@ -138,8 +130,6 @@ def mark_done_task(id_task: int):
 
 def mark_in_progress_task(id_task: int):
     if verify_id_task_exists(id_task=id_task):
-        from datetime import datetime
-
         with io.open('tasks.json', 'r', encoding='utf-8') as json_file:
             json_data = json.load(json_file)
             for data in json_data:
@@ -155,14 +145,14 @@ def mark_in_progress_task(id_task: int):
     return False
 
 
-def list_tasks(list_task: str):
+def list_tasks(list_task: str) -> str:
     with io.open('tasks.json', 'r', encoding='utf-8') as json_file:
         json_data = json.load(json_file)
         tasks_by_type = list_tasks_by_type(json_data, list_task)
         print(tasks_by_type)
 
 
-def list_tasks_by_type(json_data, list_task: str):
+def list_tasks_by_type(json_data, list_task: str) -> str:
     list_task_items = []
 
     for data in json_data:
@@ -176,14 +166,7 @@ def list_tasks_by_type(json_data, list_task: str):
     return json_data_formatted_str
 
 
-TYPE_TASKS = {
-    "add": add_task,
-    "update": update_task,
-    "delete": delete_task,
-    "mark-in-progress": mark_in_progress_task,
-    "mark-done": mark_done_task,
-    "list": list_tasks
-}
+
 
 
 def main():
@@ -239,6 +222,6 @@ def args_handler(args):
 
 
 if __name__ == '__main__':
-    create_json_file()
+    create_json_file(JSON_FILE_PATH)
     args = main()
     args_handler(args)
