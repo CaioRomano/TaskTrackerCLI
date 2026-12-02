@@ -10,6 +10,9 @@ class TaskRepository(Repository):
     JSON_FILE_PATH: Path = JSON_FILE_PATH
 
     def setup(self) -> None:
+        """
+        Responsible for executes the function that create the JSON file that stores the tasks.
+        """
         self._create_json_file()
 
     def _create_json_file(self) -> None:

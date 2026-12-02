@@ -3,6 +3,10 @@ from abc import ABC, abstractmethod
 
 class Repository(ABC):
     @abstractmethod
+    def setup(self) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
     def _create_json_file(self) -> None:
         raise NotImplementedError
 
