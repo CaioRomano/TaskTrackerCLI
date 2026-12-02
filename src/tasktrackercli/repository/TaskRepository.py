@@ -1,4 +1,4 @@
-from tasktrackercli.repository.repository import Repository
+from tasktrackercli.repository.Repository import Repository
 from tasktrackercli.constants import JSON_FILE_PATH, TaskStatus
 from pathlib import Path
 import json
@@ -6,36 +6,24 @@ from datetime import datetime
 from operator import itemgetter
 
 
-def create_formatted_tasks(tasks: list[dict]) -> str | None:
-    try:
-        if len(tasks) != 0:
-            formatted_list_task = json.dumps(tasks, indent=4, ensure_ascii=False)
-            return formatted_list_task
-    except Exception as err:
-        print(f'{err} - Error in creating formatted tasks!')
-        return None
-    else:
-        return None
-
-
 class TaskRepository(Repository):
     JSON_FILE_PATH: Path = JSON_FILE_PATH
 
-    def create_json_file(self) -> None:
+    def setup(self) -> None:
+        self._create_json_file()
+
+    def _create_json_file(self) -> None:
         """
         Responsible for creating the JSON file that stores the tasks.
         """
         if self.JSON_FILE_PATH.exists():
-            print('File already exists!')
+            return
         else:
-            print('Creating file...')
             try:
                 with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as f:
                     f.write(json.dumps([]))
             except IOError as err:
                 print(f'{err} - Error in creating json file!')
-            else:
-                print('File created!')
 
     def get_by_status(self, status: str) -> list[dict] | list:
         """
@@ -92,7 +80,7 @@ class TaskRepository(Repository):
 
         except FileNotFoundError as err:
             print(f'{err} - File does not exist')
-            self.create_json_file()
+            self._create_json_file()
             return []
         else:
             return json_data
@@ -120,9 +108,7 @@ class TaskRepository(Repository):
             ]
 
             json_data.extend(new_task)
-
             json.dump(json_data, json_file, indent=4, ensure_ascii=False)
-            print(f'ID Task {id_task} added!')
 
     def update(self, id_task: int, **kwargs) -> None:
         """
@@ -142,7 +128,6 @@ class TaskRepository(Repository):
 
             try:
                 with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
-
                     if 'description' in kwargs:
                         json_data[idx]['description'] = kwargs['description']
                     elif 'status' in kwargs:
@@ -158,8 +143,7 @@ class TaskRepository(Repository):
             except ValueError:
                 with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
                     json.dump([], json_file, indent=4, ensure_ascii=False)
-            else:
-                print(f'ID Task {id_task} updated!')
+        return None
 
     def delete(self, id_task) -> None:
         """
@@ -178,8 +162,6 @@ class TaskRepository(Repository):
                 json_data.pop(idx)
                 json.dump(json_data, json_file, indent=4, ensure_ascii=False)
 
-                print(f'ID Task {id_task} deleted!')
-
         return None
 
     def _get_next_id_task(self) -> int:
@@ -189,15 +171,14 @@ class TaskRepository(Repository):
         :return: Next ID task
         """
         json_data = self.get_all()
-        set_id_task = 1
+        max_id_task = 1
         try:
             if json_data:
-                max_id_task = max(json_data, key=itemgetter('id'))['id']
-                set_id_task = max_id_task + 1
+                max_id_task = max(json_data, key=itemgetter('id'))['id'] + 1
         except ValueError as err:
             print(f'{err} - Error in retrieving next id task!')
         finally:
-            return set_id_task
+            return max_id_task
 
     def _verify_id_task_exists(self, id_task: int) -> bool:
         """

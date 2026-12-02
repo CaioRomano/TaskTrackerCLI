@@ -1,7 +1,7 @@
 import json
 import unittest
 import os
-from tasktrackercli.repository.task_repository import TaskRepository
+from tasktrackercli.repository.TaskRepository import TaskRepository
 from tests.constants import JSON_FILE_PATH
 
 
@@ -10,7 +10,7 @@ class BaseTaskRepository(unittest.TestCase):
         self.task_repository = TaskRepository()
         self.JSON_FILE_PATH = JSON_FILE_PATH
         self.task_repository.JSON_FILE_PATH = self.JSON_FILE_PATH
-        self.task_repository.create_json_file()
+        self.task_repository._create_json_file()
 
     def tearDown(self) -> None:
         del self.task_repository

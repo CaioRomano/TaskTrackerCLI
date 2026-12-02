@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 
 class Repository(ABC):
     @abstractmethod
-    def create_json_file(self) -> None:
+    def _create_json_file(self) -> None:
         raise NotImplementedError
 
     @abstractmethod

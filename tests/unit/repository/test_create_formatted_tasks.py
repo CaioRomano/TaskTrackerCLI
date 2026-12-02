@@ -1,5 +1,5 @@
 import unittest
-from tasktrackercli.repository.task_repository import create_formatted_tasks
+from tasktrackercli.repository.utils import create_formatted_tasks
 
 
 class TestCreateFormattedTasks(unittest.TestCase):
