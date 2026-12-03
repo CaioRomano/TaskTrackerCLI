@@ -1,4 +1,4 @@
-from tasktrackercli.commands import *
+from tasktrackercli.commands import commands
 from tasktrackercli.commands.registry import dispatch_command
 
 

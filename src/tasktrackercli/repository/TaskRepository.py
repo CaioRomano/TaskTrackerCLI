@@ -113,6 +113,8 @@ class TaskRepository(Repository):
             json_data.extend(new_task)
             json.dump(json_data, json_file, indent=4, ensure_ascii=False)
 
+            print(f'Task added successfully (ID: {id_task})')
+
     def update(self, id_task: int, **kwargs) -> None:
         """
         Responsible for updating an existing task's attributes and refreshes its modification timestamp.
