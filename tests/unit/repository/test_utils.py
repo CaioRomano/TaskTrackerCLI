@@ -1,4 +1,5 @@
 import unittest
+import json
 from tasktrackercli.repository.utils import create_formatted_tasks
 
 
@@ -17,6 +18,6 @@ class TestCreateFormattedTasks(unittest.TestCase):
         self.assertIsInstance(cases, list)
         self.assertIsInstance(create_formatted_tasks(cases), str)
 
-        cases = []
+        expected_output_case = json.dumps(cases, indent=4, ensure_ascii=False)
 
-        self.assertEqual(create_formatted_tasks(cases), None)
+        self.assertEqual(create_formatted_tasks(cases), expected_output_case)
