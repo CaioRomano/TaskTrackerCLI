@@ -6,7 +6,7 @@ from tasktrackercli.constants import TaskStatus
 
 @register_command('add')
 def handle_add_task(task_repository: TaskRepository, description: str) -> None:
-    task_repository.add(description)
+    task_repository.add(description=description)
 
 
 @register_command('update')
@@ -32,7 +32,7 @@ def handle_mark_done_task(task_repository: TaskRepository, id_task: int) -> None
 @register_command('list')
 def handle_list_all_tasks(task_repository: TaskRepository, status: str) -> None:
     if status != 'all' and status in TaskStatus:
-        tasks = task_repository.get_by_status(status)
+        tasks = task_repository.get_by_status(status=status)
     else:
         tasks = task_repository.get_all()
 

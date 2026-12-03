@@ -11,7 +11,7 @@ def create_parser() -> ArgumentParser:
         help='type "task-cli" to start script'
     )
 
-    subparsers = parser.add_subparsers(dest='command_type')
+    subparsers = parser.add_subparsers(dest='command_type', required=True)
 
     parser_add_task = subparsers.add_parser('add', help='')
     parser_add_task.add_argument('description', type=str, help='')
