@@ -130,7 +130,6 @@ class TaskRepository(Repository):
 
             if idx is None:
                 raise KeyError(f'ID Task {id_task} not found!')
-
             try:
                 with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
                     if 'description' in kwargs:
@@ -138,10 +137,10 @@ class TaskRepository(Repository):
                     elif 'status' in kwargs:
                         if kwargs['status'] in TaskStatus:
                             json_data[idx]['status'] = kwargs['status']
-                            timestamp = str(datetime.now())
-                            json_data[idx]['modifiedAt'] = timestamp
                         else:
                             print(f'Status {kwargs['status']} not recognized! Update aborted!')
+                    timestamp = str(datetime.now())
+                    json_data[idx]['modifiedAt'] = timestamp
                     json.dump(json_data, json_file, indent=4, ensure_ascii=False)
             except KeyError as err:
                 print(f'{err} - Error: "id" key not found. The JSON file may be empty.')
