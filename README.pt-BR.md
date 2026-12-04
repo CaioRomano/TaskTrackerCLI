@@ -43,9 +43,32 @@ uv run tasktrackercli task-cli <comando> [argumentos]
 | `delete <id>` | Exclui uma tarefa | `task-cli delete 1` |
 | `mark-in-progress <id>` | Marca uma tarefa como `in-progress` | `task-cli mark-in-progress 1` |
 | `mark-done <id>` | Marca uma tarefa como `done` | `task-cli mark-done 1` |
-| `list [status]` | Lista as tarefas: todas, ou apenas `todo`, `in-progress` ou `done` | `task-cli list done` |
+| `list` | Lista todas as tarefas | `task-cli list` |
+| `list <status>` | Lista apenas as tarefas com o status informado: `todo`, `in-progress` ou `done` | `task-cli list done` |
 
-Cada tarefa é salva com os campos `id`, `description`, `status`, `createdAt` e `modifiedAt`. As tarefas ficam em `src/tasktrackercli/tasks.json`, que é criado na primeira execução e ignorado pelo Git.
+### Estrutura de uma tarefa
+
+As tarefas ficam em `src/tasktrackercli/tasks.json`, que é criado na primeira execução e ignorado pelo Git. Cada tarefa tem estes campos:
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `id` | `int` | Identificador único, gerado automaticamente |
+| `description` | `str` | Descrição da tarefa |
+| `status` | `str` | `todo`, `in-progress` ou `done` |
+| `createdAt` | `str` | Data e hora em que a tarefa foi criada |
+| `modifiedAt` | `str` | Data e hora da última alteração |
+
+Exemplo de uma tarefa:
+
+```json
+{
+    "id": 1,
+    "description": "Comprar leite",
+    "status": "todo",
+    "createdAt": "2026-12-04 14:32:10.123456",
+    "modifiedAt": "2026-12-04 14:32:10.123456"
+}
+```
 
 ## Formas de executar
 

@@ -43,9 +43,32 @@ uv run tasktrackercli task-cli <command> [arguments]
 | `delete <id>` | Deletes a task | `task-cli delete 1` |
 | `mark-in-progress <id>` | Marks a task as `in-progress` | `task-cli mark-in-progress 1` |
 | `mark-done <id>` | Marks a task as `done` | `task-cli mark-done 1` |
-| `list [status]` | Lists the tasks: all of them, or only `todo`, `in-progress` or `done` | `task-cli list done` |
+| `list` | Lists all tasks | `task-cli list` |
+| `list <status>` | Lists only the tasks with the given status: `todo`, `in-progress` or `done` | `task-cli list done` |
 
-Each task is saved with the fields `id`, `description`, `status`, `createdAt` and `modifiedAt`. The tasks are kept in `src/tasktrackercli/tasks.json`, which is created on the first run and ignored by Git.
+### Task structure
+
+The tasks are kept in `src/tasktrackercli/tasks.json`, which is created on the first run and ignored by Git. Each task has these fields:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `int` | Unique identifier, assigned automatically |
+| `description` | `str` | What the task is about |
+| `status` | `str` | `todo`, `in-progress` or `done` |
+| `createdAt` | `str` | Date and time the task was created |
+| `modifiedAt` | `str` | Date and time of the last change |
+
+Example of a task:
+
+```json
+{
+    "id": 1,
+    "description": "Buy milk",
+    "status": "todo",
+    "createdAt": "2026-12-04 14:32:10.123456",
+    "modifiedAt": "2026-12-04 14:32:10.123456"
+}
+```
 
 ## Ways to run
 
