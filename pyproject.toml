@@ -1,7 +1,7 @@
 [project]
 name = "tasktrackercli"
 version = "0.1.0"
-description = "Add your description here"
+description = "A command-line application for managing tasks. Tasks are stored in a JSON file and can be added, updated, deleted, marked as in progress or done, and listed by status."
 authors = [
     { name = "Caio", email = "caioprgonzaga@gmail.com" }
 ]
@@ -9,7 +9,7 @@ requires-python = ">=3.13"
 dependencies = []
 
 [project.scripts]
-tasktrackercli = "tasktrackercli:main"
+tasktrackercli = "tasktrackercli.main:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
