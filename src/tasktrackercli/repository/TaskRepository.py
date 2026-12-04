@@ -1,3 +1,7 @@
+"""
+JSON file implementation of the task repository.
+"""
+
 from tasktrackercli.repository.Repository import Repository
 from tasktrackercli.constants import JSON_FILE_PATH, TaskStatus
 from pathlib import Path
@@ -7,17 +11,24 @@ from operator import itemgetter
 
 
 class TaskRepository(Repository):
+    """
+    Store and manage tasks in a JSON file.
+    """
+    # Path to the JSON file where tasks are stored.
     JSON_FILE_PATH: Path = JSON_FILE_PATH
 
     def setup(self) -> None:
         """
-        Responsible for executes the function that create the JSON file that stores the tasks.
+        Set up the repository by creating the JSON file where tasks are stored.
         """
         self._create_json_file()
 
     def _create_json_file(self) -> None:
         """
-        Responsible for creating the JSON file that stores the tasks.
+        Create the JSON file with an empty task list.
+
+        Does nothing if the file already exists. Prints an error message
+        if the file cannot be created.
         """
         if self.JSON_FILE_PATH.exists():
             return
@@ -30,10 +41,12 @@ class TaskRepository(Repository):
 
     def get_by_status(self, status: str) -> list[dict] | list:
         """
-        Retrieve all tasks matching a specific status.
+        Get the tasks with the given status.
 
-        :param status: Status filter to search for. Accepted values are ``'todo'``, ``'in-progress'`` or ``'done'``.
-        :return: A list of task dictionaries that match the given status. Returns an empty list if none are found.
+        :param status: The status to filter by, one of the values
+            of ``TaskStatus``.
+        :return: The tasks with the given status, or an empty list if none is
+            found. Returns ``[{}]`` if a task has no ``'status'`` key.
         """
         list_tasks = []
         json_data = self.get_all()
@@ -50,10 +63,10 @@ class TaskRepository(Repository):
 
     def _get_task_index_by_id(self, id_task: int) -> int | None:
         """
-        Get a task by ID and returns the index of the task
+        Get the position of a task in the stored task list.
 
-        :param id_task: ID task
-        :return: int or None
+        :param id_task: The ID of the task.
+        :return: The index of the task, or ``None`` if it is not found.
         """
         json_data = self.get_all()
 
@@ -73,9 +86,11 @@ class TaskRepository(Repository):
 
     def get_all(self) -> list[dict]:
         """
-        Responsible for retrieving all tasks
+        Get all stored tasks.
 
-        :return: List of tasks
+        Creates the JSON file if it does not exist.
+
+        :return: All stored tasks, or an empty list if the file did not exist.
         """
         try:
             with open(self.JSON_FILE_PATH, 'r', encoding='utf-8') as json_file:
@@ -90,9 +105,9 @@ class TaskRepository(Repository):
 
     def add(self, description: str) -> None:
         """
-        Responsible for adding a task to the repository
+        Add a new task and print its ID.
 
-        :param description: Description of the task
+        :param description: The description of the new task.
         """
         id_task = self._get_next_id_task()
 
@@ -115,14 +130,17 @@ class TaskRepository(Repository):
 
             print(f'Task added successfully (ID: {id_task})')
 
-    def update(self, id_task: int, **kwargs) -> None:
+    def update(self, id_task: int, description: str | None = None, status: str | None = None) -> None:
         """
-        Responsible for updating an existing task's attributes and refreshes its modification timestamp.
+        Update the description or the status of an existing task.
 
-        :param id_task: Unique identifier of the task to be updated
-        :param kwargs: Task fields to update. Supported keys:
-            - **description** (*str*): New description text for the task.
-            - **status** (*str*): New status value for the task.
+        Also updates the modification timestamp. If both are given, only the
+        description is updated. Does nothing if the task does not exist.
+
+        :param id_task: The ID of the task to update.
+        :param description: The new description of the task, if any.
+        :param status: The new status of the task, if any.
+        :raises KeyError: If the index of the task cannot be found.
         """
         if self._verify_id_task_exists(id_task=id_task):
             json_data = self.get_all()
@@ -132,13 +150,13 @@ class TaskRepository(Repository):
                 raise KeyError(f'ID Task {id_task} not found!')
             try:
                 with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
-                    if 'description' in kwargs:
-                        json_data[idx]['description'] = kwargs['description']
-                    elif 'status' in kwargs:
-                        if kwargs['status'] in TaskStatus:
-                            json_data[idx]['status'] = kwargs['status']
+                    if description is not None:
+                        json_data[idx]['description'] = description
+                    elif status is not None:
+                        if status in TaskStatus:
+                            json_data[idx]['status'] = status
                         else:
-                            print(f'Status {kwargs['status']} not recognized! Update aborted!')
+                            print(f'Status {status} not recognized! Update aborted!')
                     timestamp = str(datetime.now())
                     json_data[idx]['modifiedAt'] = timestamp
                     json.dump(json_data, json_file, indent=4, ensure_ascii=False)
@@ -146,23 +164,26 @@ class TaskRepository(Repository):
                 print(f'{err} - Error: "id" key not found. The JSON file may be empty.')
             except ValueError:
                 with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
-                    json.dump([], json_file, indent=4, ensure_ascii=False)
+                    json.dump(json_data, json_file, indent=4, ensure_ascii=False)
         return None
 
     def delete(self, id_task) -> None:
         """
-        Responsible for deleting a task.
+        Delete a task.
 
-        :param id_task: ID task
+        Does nothing if the task does not exist.
+
+        :param id_task: The ID of the task to delete.
         """
         if self._verify_id_task_exists(id_task=id_task):
-            json_data = self.get_all()
             idx = self._get_task_index_by_id(id_task)
 
-            with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
-                if idx is None:
-                    return None
+            if idx is None:
+                return None
 
+            json_data = self.get_all()
+
+            with open(self.JSON_FILE_PATH, 'w', encoding='utf-8') as json_file:
                 json_data.pop(idx)
                 json.dump(json_data, json_file, indent=4, ensure_ascii=False)
 
@@ -170,9 +191,9 @@ class TaskRepository(Repository):
 
     def _get_next_id_task(self) -> int:
         """
-        Responsible for retrieving the next id task
+        Get the ID for the next task.
 
-        :return: Next ID task
+        :return: The highest stored ID plus one, or ``1`` if there are no tasks.
         """
         json_data = self.get_all()
         max_id_task = 1
@@ -186,10 +207,10 @@ class TaskRepository(Repository):
 
     def _verify_id_task_exists(self, id_task: int) -> bool:
         """
-        Responsible for verifying the id task exists
+        Check whether a task with the given ID exists.
 
-        :param id_task: ID task
-        :return: True or False
+        :param id_task: The ID of the task.
+        :return: ``True`` if the task exists, ``False`` otherwise.
         """
         json_data = self.get_all()
         try:

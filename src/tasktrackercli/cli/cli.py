@@ -1,8 +1,24 @@
+"""
+Command-line argument parsing for TaskTrackerCLI.
+
+Builds the argument parser with the available subcommands and converts
+the parsed arguments into a dictionary.
+"""
+
 from argparse import ArgumentParser
 from tasktrackercli.constants import TaskStatus
 
 
 def create_parser() -> ArgumentParser:
+    """
+    Create and configure the command-line argument parser.
+
+    Defines the subcommands available in the application: add, update,
+    delete, mark-in-progress, mark-done and list, along with their
+    respective arguments.
+
+    :return: The configured argument parser.
+    """
     parser = ArgumentParser(prog='TaskTrackerCLI', description='Task Tracker')
     parser.add_argument(
         'task-cli',
@@ -36,6 +52,15 @@ def create_parser() -> ArgumentParser:
 
 
 def parse_cli_args(parser: ArgumentParser) -> dict:
+    """
+    Parse the command-line arguments into a dictionary.
+
+    Removes the 'task-cli' entry, which is only needed to start the
+    script and carries no information about the command.
+
+    :param parser: The parser used to read the command-line arguments.
+    :return: The chosen command ('command_type') and its arguments.
+    """
     args = parser.parse_args().__dict__
     args.pop('task-cli')
 

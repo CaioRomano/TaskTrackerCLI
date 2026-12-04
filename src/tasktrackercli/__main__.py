@@ -1,3 +1,7 @@
+"""
+Allow running TaskTrackerCLI with ``python -m tasktrackercli``.
+"""
+
 from tasktrackercli.main import main
 
 
