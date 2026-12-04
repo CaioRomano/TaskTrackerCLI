@@ -1,6 +1,8 @@
 name: Python CI
 run-name: Run Python tests
-on: [push]
+on:
+  push:
+  pull_request:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
