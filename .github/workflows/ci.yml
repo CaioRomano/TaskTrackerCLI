@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
-        python-version: ["3.13.18"]
+        python-version: ["3.13"]
 
     steps:
       - name: Checkout repo content
@@ -23,7 +23,7 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        uses: uv sync --locked
+        run: uv sync --locked
 
       - name: Run tests
-        uses: uv run python -m unittest
+        run: uv run python -m unittest
